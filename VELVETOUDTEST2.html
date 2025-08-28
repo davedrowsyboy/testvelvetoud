@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test de Fragancia | Velvet Oud</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display+SC:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3.2.0/dist/email.min.js"></script>
+    <style>
+        :root {
+            --color-primary: #6D071A; /* Nuevo color vino oscuro */
+            --color-accent: #C5A880; /* Oro Viejo */
+            --color-dark: #0A0A0A; /* Negro Profundo */
+            --color-light: #E6D5C3; /* Beige */
+            --font-main: 'Playfair Display SC', serif;
+        }
+        body {
+            background-color: var(--color-primary);
+            color: var(--color-accent);
+            font-family: var(--font-main);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 30px;
+            background-color: rgba(10, 10, 10, 0.8);
+            border: 1px solid var(--color-accent);
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(197, 168, 128, 0.3);
+        }
+        h1, h2, h3 {
+            font-family: var(--font-main);
+            color: var(--color-accent);
+            text-align: center;
+        }
+        .question {
+            margin-bottom: 25px;
+            padding: 15px;
+            background-color: rgba(0, 0, 0, 0.5);
+            border-left: 3px solid var(--color-accent);
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        input[type="text"], select, input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            background-color: rgba(0, 0, 0, 0.7);
+            border: 1px solid var(--color-accent);
+            color: var(--color-accent);
+            border-radius: 4px;
+            margin-top: 5px;
+            font-family: var(--font-main);
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        @media (min-width: 600px) {
+            .options-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background-color: rgba(0, 0, 0, 0.5);
+            border: 1px solid #333;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .option-label:hover {
+            border-color: var(--color-accent);
+            background-color: rgba(109, 7, 26, 0.3);
+        }
+        input[type="radio"] {
+            margin-right: 10px;
+        }
+        button {
+            background-color: var(--color-accent);
+            color: var(--color-primary);
+            padding: 15px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            display: block;
+            margin: 30px auto;
+            transition: background-color 0.3s ease;
+            font-family: var(--font-main);
+        }
+        button:hover {
+            background-color: #D8C19B;
+        }
+        #result {
+            display: none;
+            margin-top: 40px;
+            padding: 30px;
+            background: linear-gradient(to bottom right, rgba(10, 10, 10, 0.9), rgba(109, 7, 26, 0.3));
+            border: 1px solid var(--color-accent);
+            border-radius: 8px;
+        }
+        .fragrance-header {
+            text-align: center;
+            border-bottom: 1px solid var(--color-accent);
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+        #result-message {
+            font-style: italic;
+            line-height: 1.8;
+        }
+        .hidden {
+            display: none;
+        }
+        .contact-message {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            background-color: rgba(0, 0, 0, 0.5);
+            border-radius: 8px;
+            border: 1px solid var(--color-accent);
+        }
+        .contact-button {
+            display: block;
+            background-color: var(--color-accent);
+            color: var(--color-primary);
+            padding: 12px 25px;
+            border: none;
+            border-radius: 30px; /* Forma ovalada */
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 15px auto;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            width: fit-content;
+            font-family: var(--font-main);
+        }
+        .contact-button:hover {
+            background-color: #D8C19B;
+            transform: scale(1.05);
+        }
+        #loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid var(--color-accent);
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Velvet Oud</h1>
+        <h2>Test de Perfil Olfativo</h2>
+        <p style="text-align: center;">Descubre la fragancia que refleja tu esencia. Responde con sinceridad y toma el tiempo necesario para pensar cada respuesta.</p>
+
+        <form id="fragrance-test">
+            
+            <!-- Pregunta 1: Nombre -->
+            <div class="question">
+                <label for="name">1. ¿Cuál es tu nombre?</label>
+                <input type="text" id="name" name="name" required>
+            </div>
+
+            <!-- Pregunta 2: Edad -->
+            <div class="question">
+                <label for="age">2. ¿Cuál es tu edad?</label>
+                <input type="number" id="age" name="age" min="12" max="100" required>
+            </div>
+
+            <!-- Pregunta 3: Ciudad y País -->
+            <div class="question">
+                <label for="location">3. ¿En qué ciudad y país vives?</label>
+                <input type="text" id="location" name="location" placeholder="Ej: Madrid, España" required>
+            </div>
+
+            <!-- Pregunta 4: Ocupación -->
+            <div class="question">
+                <label for="occupation">4. ¿Cuál es tu ocupación actual?</label>
+                <input type="text" id="occupation" name="occupation" placeholder="Ej: Estudiante, Diseñador, Empresario" required>
+            </div>
+
+            <!-- Pregunta 5: Género -->
+            <div class="question">
+                <label for="gender">5. ¿Con qué género te identificas?</label>
+                <select id="gender" name="gender" required>
+                    <option value="">-- Selecciona --</option>
+                    <option value="hombre">Hombre</option>
+                    <option value="mujer">Mujer</option>
+                    <option value="unisex">Prefiero no decir / Unisex</option>
+                </select>
+            </div>
+
+            <!-- Pregunta 6: Tres palabras -->
+            <div class="question">
+                <label>6. ¿Cuáles tres palabras te definen mejor?</label>
+                <input type="text" placeholder="Ej: Creativo, Persistente, Intuitivo" id="words" name="words" required>
+            </div>
+
+            <!-- Pregunta 7: Centro de atención -->
+            <div class="question">
+                <label>7. ¿Te gusta ser el centro de atención?</label>
+                <div class="options-grid">
+                    <label class="option-label"><input type="radio" name="attention" value="1" required> Lo evito a toda costa</label>
+                    <label class="option-label"><input type="radio" name="attention" value="2"> Prefiero pasar desapercibido/a</label>
+                    <label class="option-label"><input type="radio" name="attention" value="3"> Me es indiferente</label>
+                    <label class="option-label"><input type="radio" name="attention" value="4"> Me gusta en ocasiones</label>
+                    <label class="option-label"><input type="radio" name="attention" value="5"> Me encanta, es mi energía</label>
+                </div>
+            </div>
+
+            <!-- Pregunta 8: Elemento -->
+            <div class="question">
+                <label>8. ¿Qué elemento natural te representa?</label>
+                <div class="options-grid">
+                    <label class="option-label"><input type="radio" name="element" value="agua" required> 🌊 Agua (Calma, Adaptabilidad)</label>
+                    <label class="option-label"><input type="radio" name="element" value="fuego"> 🔥 Fuego (Pasión, Energía)</label>
+                    <label class="option-label"><input type="radio" name="element" value="tierra"> 🌳 Tierra (Estabilidad, Sensualidad)</label>
+                    <label class="option-label"><input type="radio" name="element" value="aire"> 🌪️ Aire (Libertad, Intelecto)</label>
+                </div>
+            </div>
+
+            <!-- Pregunta 9: Estilo -->
+            <div class="question">
+                <label>9. Tu estilo de moda es más...</label>
+                <div class="options-grid">
+                    <label class="option-label"><input type="radio" name="style" value="clasico" required> 👔 Clásico y Pulcro</label>
+                    <label class="option-label"><input type="radio" name="style" value="minimalista"> 🕶️ Minimalista y Discreto</label>
+                    <label class="option-label"><input type="radio" name="style" value="audaz"> 🎭 Audaz y Extravagante</label>
+                    <label class="option-label"><input type="radio" name="style" value="comodo"> 🧵 Cómodo y Relajado</label>
+                </div>
+            </div>
+
+            <!-- Pregunta 10: Energía -->
+            <div class="question">
+                <label>10. ¿Cómo recargas tu energía?</label>
+                <div class="options-grid">
+                    <label class="option-label"><input type="radio" name="energy" value="social" required> 🗣️ Socializando con otros</label>
+                    <label class="option-label"><input type="radio" name="energy" value="solo"> 🤫 En soledad y tranquilidad</label>
+                </div>
+            </div>
+
+            <!-- Pregunta 11: Material -->
+            <div class="question">
+                <label>11. ¿Qué material te atrae más?</label>
+                <div class="options-grid">
+                    <label class="option-label"><input type="radio" name="material" value="terciopelo" required> 🔴 Terciopelo (Lujoso, Sensual)</label>
+                    <label class="option-label"><input type="radio" name="material" value="madera"> 🪵 Madera Pulida (Cálido, Sólido)</label>
+                    <label class="option-label"><input type="radio" name="material" value="metal"> ⚜️ Metal Dorado (Moderno, Valioso)</label>
+                    <label class="option-label"><input type="radio" name="material" value="cuero"> 👜 Cuero (Audaz, Con Carácter)</label>
+                </div>
+            </div>
+
+            <!-- Pregunta 12: Aroma -->
+            <div class="question">
+                <label>12. ¿Qué tipo de aroma te transporta?</label>
+                <div class="options-grid">
+                    <label class="option-label"><input type="radio" name="scent" value="citrico" required> 🍋 Cítricos (Frescura, Energía)</label>
+                    <label class="option-label"><input type="radio" name="scent" value="dulce"> 🍮 Dulces (Confort, Calidez)</label>
+                    <label class="option-label"><input type="radio" name="scent" value="floral"> 💐 Florales (Romanticismo, Elegancia)</label>
+                    <label class="option-label"><input type="radio" name="scent" value="madera"> 🌲 Amaderados (Sofisticación, Profundidad)</label>
+                    <label class="option-label"><input type="radio" name="scent" value="especiado"> 🌶️ Especiados (Misterio, Intensidad)</label>
+                </div>
+            </div>
+
+            <!-- Pregunta 13: Proyección -->
+            <div class="question">
+                <label>13. ¿Qué quieres que proyecte tu fragancia?</label>
+                <div class="options-grid">
+                    <label class="option-label"><input type="radio" name="projection" value="poder" required> 💪 Confianza y Poder</label>
+                    <label class="option-label"><input type="radio" name="projection" value="elegancia"> 🎩 Elegancia y Sofisticación</label>
+                    <label class="option-label"><input type="radio" name="projection" value="misterio"> 🕵️ Misterio y Seducción</label>
+                    <label class="option-label"><input type="radio" name="projection" value="alegria"> ✨ Alegría y Energía</label>
+                    <label class="option-label"><input type="radio" name="projection" value="calidez"> 🤗 Calidez y Acogida</label>
+                </div>
+            </div>
+
+            <!-- Pregunta 14: Preferencia día/noche -->
+            <div class="question">
+                <label>14. ¿Prefieres el día o la noche?</label>
+                <div class="options-grid">
+                    <label class="option-label"><input type="radio" name="time_preference" value="dia" required> ☀️ Día (Energía, Actividad)</label>
+                    <label class="option-label"><input type="radio" name="time_preference" value="noche"> 🌙 Noche (Misterio, Elegancia)</label>
+                    <label class="option-label"><input type="radio" name="time_preference" value="ambos"> ⚖️ Ambos por igual</label>
+                </div>
+            </div>
+
+            <!-- Pregunta 15: Meta financiera -->
+            <div class="question">
+                <label>15. ¿Cuál es tu meta financiera para los próximos 5 años?</label>
+                <div class="options-grid">
+                    <label class="option-label"><input type="radio" name="financial_goal" value="estabilidad" required> 💼 Estabilidad económica</label>
+                    <label class="option-label"><input type="radio" name="financial_goal" value="independencia"> 🏠 Independencia financiera</label>
+                    <label class="option-label"><input type="radio" name="financial_goal" value="crecimiento"> 📈 Crecimiento profesional</label>
+                    <label class="option-label"><input type="radio" name="financial_goal" value="emprendimiento"> 🚀 Emprender mi negocio</label>
+                </div>
+            </div>
+
+            <!-- Pregunta 16: Olor del pasado -->
+            <div class="question">
+                <label for="past_scent">16. ¿Qué olor te transporta a tu pasado?</label>
+                <input type="text" id="past_scent" name="past_scent" placeholder="Ej: Lluvia en el campo, pan recién horneado" required>
+            </div>
+
+            <!-- Pregunta 17: Olor del futuro -->
+            <div class="question">
+                <label for="future_scent">17. ¿Cómo huele tu futuro?</label>
+                <input type="text" id="future_scent" name="future_scent" placeholder="Ej: Madera nueva, flores exóticas" required>
+            </div>
+
+            <!-- Pregunta 18: Perfume favorito -->
+            <div class="question">
+                <label for="favorite_perfume">18. ¿Cuál es tu perfume favorito (si tuvieras que elegir uno)?</label>
+                <input type="text" id="favorite_perfume" name="favorite_perfume" placeholder="Ej: One Million, Chanel N°5" required>
+            </div>
+
+            <button type="submit">✨ Descubre Tu Fragancia</button>
+        </form>
+
+        <div id="loading">
+            <div class="spinner"></div>
+            <p>Analizando tus respuestas...</p>
+        </div>
+
+        <div id="result">
+            <div class="fragrance-header">
+                <h2>¡Felicidades, <span id="result-name"></span>!</h2>
+                <h3>Tu esencia encuentra su match perfecto.</h3>
+            </div>
+            <p><strong>Tu Fragancia Velvet Oud™:</strong> <span id="result-id"></span> - <span id="result-fragrance"></span> de <span id="result-brand"></span></p>
+            <p><strong>Familia Olfativa:</strong> <span id="result-family"></span></p>
+            <p><strong>Notas que la definen:</strong> <em id="result-notes"></em></p>
+            <p><strong>✨ Por qué es tu reflejo:</strong><br><span id="result-message"></span></p>
+            
+            <div class="contact-message">
+                <p>¡Escríbenos el número de la fragancia que obtuviste para que recibas un pedido personalizado!</p>
+                <a href="https://beacons.ai/velvetoud/contacto" class="contact-button" target="_blank">Contáctanos</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Inicializar EmailJS con tus credenciales
+        emailjs.init("2qZi2LJ6RGtgdUAGv"); // Tu Public Key
+
+        // BASE DE DATOS DE FRAGANCIAS (Valores: A=Audacia, E=Elegancia, F=Frescura, C=Calidez, S=Singularidad)
+        // Añadimos atributos para clima (W: clima cálido, C: clima frío) y ocasión (D: día, N: noche)
+        const fragranceDatabase = [
+            // HOMBRES (#1XX)
+            {
+                id: "#101", codigo: "C52", nombre: "ONE MILLION", marca: "Paco Rabanne", 
+                A:5, E:2, F:1, C:4, S:1, W:3, C:4, D:2, N:5, 
+                notas: "Cuero, floral, almizcle, especias", genero: "hombre", familia: "Oriental Ambarina",
+                mensajes: [
+                    "eres una persona con una presencia magnética que atrae todas las miradas",
+                    "esta fragancia potenciará tu confianza natural y tu carisma innato",
+                    "perfecta para ocasiones especiales donde quieres dejar una impresión duradera"
+                ]
+            },
+            {
+                id: "#102", codigo: "B76", nombre: "BLEU DE CHANEL", marca: "Chanel", 
+                A:3, E:5, F:4, C:3, S:2, W:4, C:3, D:4, N:4, 
+                notas: "Cítricos, jengibre, menta, sándalo", genero: "hombre", familia: "Amaderada Aromática",
+                mensajes: [
+                    "tu elegancia natural encuentra su complemento perfecto en esta fragancia",
+                    "transmite sofisticación y refinamiento en cada situación",
+                    "ideal para el profesional moderno que valora el lujo discreto"
+                ]
+            },
+            {
+                id: "#103", codigo: "B84", nombre: "SAUVAGE", marca: "Dior", 
+                A:4, E:4, F:5, C:2, S:1, W:5, C:2, D:5, N:3, 
+                notas: "Pimienta, bergamota, ambroxán", genero: "hombre", familia: "Ambarina Aromática",
+                mensajes: [
+                    "tu espíritu libre y aventurero encuentra su expresión en esta fragancia",
+                    "transmite una imagen de confianza y determinación",
+                    "ideal para quien no teme destacar y tomar el liderazgo"
+                ]
+            },
+            {
+                id: "#104", codigo: "C77", nombre: "EROS", marca: "Versace", 
+                A:4, E:3, F:3, C:4, S:2, W:3, C:4, D:3, N:4, 
+                notas: "Menta, manzana, vainilla, tonka", genero: "hombre", familia: "Oriental Amaderada",
+                mensajes: [
+                    "tu personalidad magnética y carismática brilla con esta fragancia",
+                    "transmite sensualidad y confianza en cada situación",
+                    "perfecta para quien busca destacar con elegancia y estilo"
+                ]
+            },
+            {
+                id: "#115", codigo: "C107", nombre: "Y EAU DE PARFUM INTENSE", marca: "Yves Saint Laurent", 
+                A:4, E:4, F:3, C:4, S:2, W:3, C:4, D:3, N:4, 
+                notas: "Bergamota, jengibre, pachulí, vainilla", genero: "hombre", familia: "Ambarina Aromática",
+                mensajes: [
+                    "tu estilo moderno y sofisticado encuentra su esencia en esta fragancia",
+                    "transmite elegancia contemporánea y confianza silenciosa",
+                    "ideal para el hombre actual que valora el lujo discreto pero impactante"
+                ]
+            },
+
+            // MUJERES (#2XX)
+            {
+                id: "#201", codigo: "A26", nombre: "GOOD GIRL", marca: "Carolina Herrera", 
+                A:5, E:5, F:1, C:4, S:2, W:2, C:5, D:2, N:5, 
+                notas: "Almendra, café, jazmín, cacao", genero: "mujer", familia: "Oriental Floral",
+                mensajes: [
+                    "tu dualidad entre fuerza y delicadeza se refleja en esta fragancia",
+                    "transmite poder femenino y confianza inquebrantable",
+                    "ideal para la mujer moderna que no teme romper estereotipos"
+                ]
+            },
+            {
+                id: "#202", codigo: "A28", nombre: "COCO MADEMOISELLE", marca: "Chanel", 
+                A:3, E:5, F:3, C:4, S:3, W:3, C:4, D:4, N:4, 
+                notas: "Naranja, rosa, pachulí, vainilla", genero: "mujer", familia: "Oriental Amaderada",
+                mensajes: [
+                    "tu elegancia atemporal y sofisticación innata brillan con esta fragancia",
+                    "transmite clase y refinamiento en cada situación",
+                    "ideal para la mujer que valora el lujo discreto pero memorable"
+                ]
+            },
+            {
+                id: "#210", codigo: "A63", nombre: "LA VIE EST BELLE", marca: "Lancôme", 
+                A:3, E:5, F:2, C:5, S:2, W:2, C:5, D:3, N:4, 
+                notas: "Iris, vainilla, praliné, patchouli", genero: "mujer", familia: "Oriental Gourmand",
+                mensajes: [
+                    "tu alegría de vivir y optimismo encuentran su expresión en esta fragancia",
+                    "transmite felicidad y positivismo a tu alrededor",
+                    "ideal para quien cree que la vida es bella y quiere celebrarlo cada día"
+                ]
+            },
+
+            // UNISEX (#0XX)
+            {
+                id: "#001", codigo: "D48", nombre: "SANTAL 33", marca: "Le Labo", 
+                A:2, E:4, F:1, C:4, S:5, W:2, C:5, D:3, N:4, 
+                notas: "Sándalo, cuero, violeta, ámbar", genero: "unisex", familia: "Amaderada Cuero",
+                mensajes: [
+                    "tu espíritu independiente y auténtico encuentra su match en esta fragancia",
+                    "transmite individualidad y sofisticación no convencional",
+                    "ideal para quienes valoran la autenticidad sobre las tendencias"
+                ]
+            },
+            {
+                id: "#002", codigo: "D57", nombre: "TOBACCO VANILLE", marca: "Tom Ford", 
+                A:3, E:5, F:1, C:5, S:5, W:1, C:5, D:2, N:5, 
+                notas: "Tabaco, vainilla, cacao, tonka", genero: "unisex", familia: "Oriental Amaderada",
+                mensajes: [
+                    "tu personalidad intensa y sensual se realza con esta fragancia",
+                    "transmite lujo, calidez y sofisticación excepcionales",
+                    "ideal para ocasiones especiales y noches inolvidables"
+                ]
+            },
+            {
+                id: "#010", codigo: "C80", nombre: "NAXOS", marca: "Xerjoff", 
+                A:4, E:5, F:2, C:5, S:5, W:2, C:5, D:3, N:5, 
+                notas: "Lavanda, tabaco, miel, vainilla, canela", genero: "unisex", familia: "Oriental Ambarina",
+                mensajes: [
+                    "tu búsqueda de excelencia y lujo encuentra su expresión en esta fragancia",
+                    "transmite opulencia y refinamiento exquisitos",
+                    "ideal para quienes aprecian lo exclusivo y extraordinario"
+                ]
+            }
+        ];
+
+        // Mapeo de países a tipos de clima
+        const countryClimate = {
+            'españa': 'templado', 'méxico': 'cálido', 'colombia': 'cálido', 'argentina': 'templado',
+            'perú': 'variado', 'chile': 'templado', 'venezuela': 'cálido', 'ecuador': 'variado',
+            'guatemala': 'cálido', 'cuba': 'cálido', 'bolivia': 'variado', 'república dominicana': 'cálido',
+            'honduras': 'cálido', 'paraguay': 'cálido', 'el salvador': 'cálido', 'nicaragua': 'cálido',
+            'costa rica': 'cálido', 'panamá': 'cálido', 'uruguay': 'templado', 'puerto rico': 'cálido',
+            'estados unidos': 'variado', 'canadá': 'frío', 'brasil': 'cálido', 'francia': 'templado',
+            'italia': 'templado', 'reino unido': 'templado', 'alemania': 'templado', 'portugal': 'templado'
+        };
+
+        document.getElementById('fragrance-test').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            // Mostrar indicador de carga
+            document.getElementById('fragrance-test').style.display = 'none';
+            document.getElementById('loading').style.display = 'block';
+
+            // Pequeña pausa para mejorar la experiencia de usuario
+            await new Promise(resolve => setTimeout(resolve, 1500));
+
+            // 1. RECOPILAR DATOS BÁSICOS
+            const userName = document.getElementById('name').value;
+            const userAge = parseInt(document.getElementById('age').value);
+            const userLocation = document.getElementById('location').value;
+            const userOccupation = document.getElementById('occupation').value;
+            const userGender = document.getElementById('gender').value;
+            const userWords = document.getElementById('words').value;
+            const userPastScent = document.getElementById('past_scent').value;
+            const userFutureScent = document.getElementById('future_scent').value;
+            const userFavoritePerfume = document.getElementById('favorite_perfume').value;
+
+            // Determinar clima basado en la ubicación
+            let userClimate = 'templado'; // Por defecto
+            const locationLower = userLocation.toLowerCase();
+            for (const country in countryClimate) {
+                if (locationLower.includes(country)) {
+                    userClimate = countryClimate[country];
+                    break;
+                }
+            }
+
+            // 2. CALCULAR PERFIL DE PERSONALIDAD (A, E, F, C, S) BASADO EN LAS RESPUESTAS
+            let userProfile = { A: 0, E: 0, F: 0, C: 0, S: 0 };
+
+            // Mapeo de respuestas a valores del perfil
+            const attentionValue = parseInt(document.querySelector('input[name="attention"]:checked').value);
+            userProfile.A += attentionValue * 0.8;
+            userProfile.S += (6 - attentionValue) * 0.4;
+
+            const element = document.querySelector('input[name="element"]:checked').value;
+            if (element === 'fuego') { userProfile.A += 4; userProfile.C += 2; }
+            if (element === 'agua') { userProfile.F += 4; userProfile.C += 2; }
+            if (element === 'tierra') { userProfile.C += 4; userProfile.E += 1; userProfile.S += 1; }
+            if (element === 'aire') { userProfile.F += 3; userProfile.S += 3; }
+
+            const style = document.querySelector('input[name="style"]:checked').value;
+            if (style === 'audaz') { userProfile.A += 4; userProfile.S += 2; }
+            if (style === 'clasico') { userProfile.E += 4; userProfile.A += 1; }
+            if (style === 'minimalista') { userProfile.E += 3; userProfile.S += 3; }
+            if (style === 'comodo') { userProfile.C += 3; userProfile.F += 2; }
+
+            const energy = document.querySelector('input[name="energy"]:checked').value;
+            if (energy === 'social') { userProfile.A += 3; userProfile.F += 2; }
+            if (energy === 'solo') { userProfile.S += 3; userProfile.C += 2; userProfile.E += 1; }
+
+            const material = document.querySelector('input[name="material"]:checked').value;
+            if (material === 'terciopelo') { userProfile.C += 3; userProfile.E += 2; userProfile.A += 1; }
+            if (material === 'madera') { userProfile.C += 4; userProfile.E += 2; }
+            if (material === 'metal') { userProfile.E += 4; userProfile.S += 1; }
+            if (material === 'cuero') { userProfile.A += 4; userProfile.S += 1; }
+
+            const scent = document.querySelector('input[name="scent"]:checked').value;
+            if (scent === 'citrico') { userProfile.F += 4; }
+            if (scent === 'dulce') { userProfile.C += 4; }
+            if (scent === 'floral') { userProfile.E += 3; userProfile.C += 2; }
+            if (scent === 'madera') { userProfile.E += 2; userProfile.C += 3; userProfile.S += 1; }
+            if (scent === 'especiado') { userProfile.A += 3; userProfile.S += 2; userProfile.C += 1; }
+
+            const projection = document.querySelector('input[name="projection"]:checked').value;
+            if (projection === 'poder') { userProfile.A += 4; }
+            if (projection === 'elegancia') { userProfile.E += 4; }
+            if (projection === 'misterio') { userProfile.A += 2; userProfile.S += 4; }
+            if (projection === 'alegria') { userProfile.F += 4; }
+            if (projection === 'calidez') { userProfile.C += 4; }
+
+            // Preferencia día/noche
+            const timePreference = document.querySelector('input[name="time_preference"]:checked').value;
+            let userDayPreference = 3;
+            let userNightPreference = 3;
+            
+            if (timePreference === 'dia') {
+                userDayPreference = 5;
+                userNightPreference = 2;
+                userProfile.F += 2;
+            } else if (timePreference === 'noche') {
+                userDayPreference = 2;
+                userNightPreference = 5;
+                userProfile.A += 2;
+                userProfile.E += 1;
+            }
+
+            // Meta financiera
+            const financialGoal = document.querySelector('input[name="financial_goal"]:checked').value;
+            if (financialGoal === 'estabilidad') { userProfile.E += 2; userProfile.C += 1; }
+            if (financialGoal === 'independencia') { userProfile.A += 2; userProfile.S += 2; }
+            if (financialGoal === 'crecimiento') { userProfile.A += 2; userProfile.E += 1; }
+            if (financialGoal === 'emprendimiento') { userProfile.A += 3; userProfile.S += 2; }
+
+            // Normalizar perfil a una escala del 1-5
+            const maxPossibleScore = 25;
+            userProfile.A = Math.min(5, Math.max(1, Math.round((userProfile.A / maxPossibleScore) * 5)));
+            userProfile.E = Math.min(5, Math.max(1, Math.round((userProfile.E / maxPossibleScore) * 5)));
+            userProfile.F = Math.min(5, Math.max(1, Math.round((userProfile.F / maxPossibleScore) * 5)));
+            userProfile.C = Math.min(5, Math.max(1, Math.round((userProfile.C / maxPossibleScore) * 5)));
+            userProfile.S = Math.min(5, Math.max(1, Math.round((userProfile.S / maxPossibleScore) * 5)));
+
+            // 3. BUSCAR MEJOR COINCIDENCIA EN LA BASE DE DATOS
+            let bestMatch = null;
+            let smallestDistance = Infinity;
+
+            for (const fragrance of fragranceDatabase) {
+                // Filtrar por género si el usuario no eligió "unisex"
+                if (userGender !== 'unisex' && fragrance.genero !== 'unisex' && fragrance.genero !== userGender) {
+                    continue;
+                }
+
+                // Calcular la "distancia" entre el perfil del usuario y la fragancia
+                const distance = Math.sqrt(
+                    Math.pow(fragrance.A - userProfile.A, 2) +
+                    Math.pow(fragrance.E - userProfile.E, 2) +
+                    Math.pow(fragrance.F - userProfile.F, 2) +
+                    Math.pow(fragrance.C - userProfile.C, 2) +
+                    Math.pow(fragrance.S - userProfile.S, 2)
+                );
+
+                // Ajustar según clima (ponderación del 20%)
+                let climateAdjustment = 0;
+                if (userClimate === 'cálido') {
+                    climateAdjustment = fragrance.W * 0.2;
+                } else if (userClimate === 'frío') {
+                    climateAdjustment = fragrance.C * 0.2;
+                } else {
+                    // Clima templado - promedio entre ambos
+                    climateAdjustment = ((fragrance.W + fragrance.C) / 2) * 0.2;
+                }
+
+                // Ajustar según preferencia día/noche (ponderación del 15%)
+                let timeAdjustment = 0;
+                if (userDayPreference > userNightPreference) {
+                    timeAdjustment = fragrance.D * 0.15;
+                } else if (userNightPreference > userDayPreference) {
+                    timeAdjustment = fragrance.N * 0.15;
+                } else {
+                    // Ambos por igual - promedio
+                    timeAdjustment = ((fragrance.D + fragrance.N) / 2) * 0.15;
+                }
+
+                // Distancia final con ajustes
+                const finalDistance = distance - climateAdjustment - timeAdjustment;
+
+                if (finalDistance < smallestDistance) {
+                    smallestDistance = finalDistance;
+                    bestMatch = fragrance;
+                }
+            }
+
+            // 4. MOSTRAR EL RESULTADO
+            if (bestMatch) {
+                const personalizedMessage = generatePersonalizedMessage(
+                    userName, userProfile, bestMatch, userClimate, userLocation, 
+                    userWords, userPastScent, userFutureScent, userFavoritePerfume
+                );
+                
+                document.getElementById('result-name').textContent = userName;
+                document.getElementById('result-id').textContent = bestMatch.id;
+                document.getElementById('result-fragrance').textContent = bestMatch.nombre;
+                document.getElementById('result-brand').textContent = bestMatch.marca;
+                document.getElementById('result-family').textContent = bestMatch.familia;
+                document.getElementById('result-notes').textContent = bestMatch.notas;
+                document.getElementById('result-message').textContent = personalizedMessage;
+
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('result').style.display = 'block';
+
+                // 5. ENVIAR CORREO CON LOS RESULTADOS
+                sendEmail(userName, bestMatch.id, bestMatch.nombre, personalizedMessage);
+            } else {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('fragrance-test').style.display = 'block';
+                alert("No se pudo encontrar una fragancia. Por favor, intenta de nuevo.");
+            }
+        });
+
+        // Función para generar mensajes ultra-personalizados según la fragancia
+        function generatePersonalizedMessage(name, profile, fragrance, climate, location, words, pastScent, futureScent, favoritePerfume) {
+            const mensajes = fragrance.mensajes || [
+                "tu personalidad única encuentra su complemento perfecto en esta fragancia",
+                "esta esencia realzará tu carácter y te ayudará a proyectar confianza",
+                "ideal para destacar en cualquier ocasión con elegancia y distinción"
+            ];
+            
+            // Seleccionar un mensaje aleatorio de los disponibles para esta fragancia
+            const mensajeAleatorio = mensajes[Math.floor(Math.random() * mensajes.length)];
+            
+            let mensaje = `${name}, ${mensajeAleatorio}. `;
+            
+            // Personalizar según el perfil
+            if (profile.A >= 4) {
+                mensaje += "Tu espíritu audaz y decidido encontrará en esta fragancia un aliado para potenciar tu presencia en cualquier entorno. ";
+            } else if (profile.E >= 4) {
+                mensaje += "Tu elegancia natural se verá realzada con las notas distinguidas de esta creación exclusiva. ";
+            } else if (profile.C >= 4) {
+                mensaje += "Tu calidez y magnetismo personal se harmonizan perfectamente con esta composición. ";
+            } else {
+                mensaje += "Tu esencia multifacética encuentra su expresión perfecta en esta fragancia. ";
+            }
+            
+            // Personalizar según el clima
+            if (climate === 'cálido') {
+                mensaje += `Perfecta para el clima de ${location.split(',')[0]}, su composición evita saturar en temperaturas elevadas. `;
+            } else if (climate === 'frío') {
+                mensaje += `Ideal para el clima de ${location.split(',')[0]}, su profundidad olfativa se desarrolla perfectamente en ambientes frescos. `;
+            } else {
+                mensaje += `Adaptada al clima de ${location.split(',')[0]}, su versatilidad te acompañará en cualquier estación. `;
+            }
+            
+            // Incluir referencias a respuestas personales
+            if (pastScent && pastScent.trim() !== "") {
+                mensaje += `Al igual que el aroma a ${pastScent.toLowerCase()} que tanto aprecias, esta fragancia evoca memorias significativas. `;
+            }
+            
+            if (futureScent && futureScent.trim() !== "") {
+                mensaje += `Con notas que reflejan tu visión de futuro (${futureScent.toLowerCase()}), esta esencia te conecta con tus aspiraciones. `;
+            }
+            
+            // Beneficios específicos
+            mensaje += "Al usar esta fragancia regularmente, notarás cómo se convierte en una extensión de tu personalidad, ";
+            mensaje += "aumentando tu confianza y atrayendo miradas admirables a tu paso. ";
+            
+            // Cierre personalizado según palabras descriptivas
+            if (words && words.trim() !== "") {
+                const palabras = words.split(',').map(p => p.trim());
+                if (palabras.length > 0) {
+                    mensaje += `Refleja perfectamente tu esencia ${palabras[0]}${palabras[1] ? ` y ${palabras[1]}` : ''}.`;
+                }
+            } else {
+                mensaje += "Es la firma olfativa para quien, como tú, no pasa desapercibido y deja una impresión memorable.";
+            }
+            
+            return mensaje;
+        }
+
+        // Función para enviar correo usando EmailJS
+        function sendEmail(userName, fragranceId, fragranceName, personalizedMessage) {
+            const templateParams = {
+                to_email: "fragancesvelvetoud@gmail.com",
+                user_name: userName,
+                fragrance_id: fragranceId,
+                fragrance_name: fragranceName,
+                message: personalizedMessage,
+                date: new Date().toLocaleDateString('es-ES')
+            };
+            
+            // Usando tu Service ID y Template ID
+            emailjs.send('fragancesvelvetoud', 'template_test', templateParams)
+                .then(function(response) {
+                    console.log('Correo enviado con éxito!', response.status, response.text);
+                }, function(error) {
+                    console.error('Error al enviar el correo:', error);
+                    // Fallback: Abrir cliente de correo nativo
+                    const subject = `Resultado Test Velvet Oud - ${userName}`;
+                    const body = `Nombre: ${userName}%0D%0AFragancia: ${fragranceId} - ${fragranceName}%0D%0A%0D%0AMensaje Personalizado:%0D%0A${personalizedMessage}`;
+                    window.open(`mailto:fragancesvelvetoud@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`);
+                });
+        }
+    </script>
+</body>
+</html>
